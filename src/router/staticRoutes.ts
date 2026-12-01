@@ -23,7 +23,7 @@ export const functionalRoutes: RouteRecordRaw[] = [
   {
     path: '/redirect',
     component: Layout,
-    meta: { title: 'redirect', isTagsView: true },
+    meta: { title: 'redirect' },
     children: [
       {
         path: '/redirect/:path(.*)',

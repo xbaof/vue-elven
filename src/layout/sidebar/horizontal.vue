@@ -38,7 +38,7 @@ const menuOptions = computed(() => {
 
   // 其他布局只显示一级菜单。
   return menus.map((item) => {
-    const { children, ...option } = item
+    const { ...option } = item
     return option
   })
 })

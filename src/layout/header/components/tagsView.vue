@@ -7,7 +7,6 @@
       <div ref="tabRef" class="tab">
         <span
           v-for="(tag, index) in visitedViews"
-          :ref="'dynamic' + index"
           :key="index"
           :class="{ active: isCurrentTag(tag), 'mr-5': index == visitedViews.length - 1 }"
           class="tags-view-item"
@@ -43,8 +42,8 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, getCurrentInstance, h, nextTick, onMounted, reactive, ref, unref, watch } from 'vue'
-import { useRoute, useRouter, type RouteRecordRaw } from 'vue-router'
+import { computed, h, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, type RouteRecordRaw } from 'vue-router'
 import { useDebounceFn, useEventListener, useResizeObserver, useScroll } from '@vueuse/core'
 import doubleLeftIcon from '@iconify-icons/icon-park-outline/double-left'
 import doubleRightIcon from '@iconify-icons/icon-park-outline/double-right'
@@ -59,6 +58,7 @@ import fullScreenIcon from '@iconify-icons/icon-park-outline/full-screen'
 import type { DropdownOption } from 'naive-ui'
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import { useAppStore } from '@/store/modules/app'
+import { usePermissionStore } from '@/store/modules/permission'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { isSameRoute, routeToTag } from '@/utils'
 import { sortRoutesByMetaOrder } from '@/router/dynamicRouter'
@@ -69,16 +69,15 @@ defineOptions({
   name: 'TagsView'
 })
 
-const router = useRouter()
 const app = useAppStore()
 const tagsView = useTagsViewStore()
+const permission = usePermissionStore()
 const route = useRoute()
-const instance = getCurrentInstance()
 
 const { currentRouteTag, isCurrentTag, isAffixTag, openTag, closeCurrentTag, executeTagAction } = useTagsActions()
 
 const visitedViews = computed<TagView[]>(() => tagsView.visitedViews as TagView[])
-const routes = computed<RouteRecordRaw[]>(() => router.getRoutes())
+const routes = computed<RouteRecordRaw[]>(() => permission.routes)
 
 const showTool = ref(false)
 const visible = ref(false)
@@ -167,16 +166,11 @@ const closeSelectedTag = (view: TagView): void => {
  * 计算并移动滚动条位置。
  */
 const moveToTarget = (index: number): void => {
-  if (!instance) return
-
   nextTick(() => {
-    const dynamicRefs = instance.refs['dynamic' + index] as HTMLElement[] | undefined
-    if (!dynamicRefs?.length) return
-
-    const tabItem = dynamicRefs[0]
     const scrollbar = scrollbarRef.value
     const tab = tabRef.value
-    if (!scrollbar || !tab) return
+    const tabItem = tab?.children[index] as HTMLElement | undefined
+    if (!scrollbar || !tab || !tabItem) return
 
     const tabItemLeft = tabItem.offsetLeft
     const tabItemWidth = tabItem.offsetWidth

@@ -18,7 +18,7 @@ interface Props {
   iconSize?: number
 }
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
   iconSize: 20
 })
 

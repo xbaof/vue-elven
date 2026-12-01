@@ -19,10 +19,10 @@
   <collapse v-if="app.device === 'desktop'" class="collapse pl-18" />
 </template>
 <script setup lang="ts">
-import { computed, nextTick, ref, watch, watchEffect } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
-import { MenuInst, type MenuOption } from 'naive-ui'
+import { type MenuInst, type MenuOption } from 'naive-ui'
 import { useAppStore } from '@/store/modules/app'
 import { usePermissionStore } from '@/store/modules/permission'
 import { useMenuNavigate } from '@/hooks/useMenuNavigate'
@@ -38,9 +38,7 @@ const { navigateByMenuOption } = useMenuNavigate()
 const { isDark, sidebar } = storeToRefs(app)
 const { routes } = storeToRefs(permissionStore)
 
-/**
- * 菜单选项：根据布局模式和设备类型动态生成。
- */
+// 菜单选项：根据布局模式和设备类型动态生成。
 const menuOptions = computed(() => {
   const menus = transformRoutesToMenus(routes.value)
 
@@ -59,24 +57,18 @@ const menuOptions = computed(() => {
   return matchedMenuOption?.children ? matchedMenuOption.children : matchedMenuOption ? [matchedMenuOption] : []
 })
 
-/**
- * 当前激活的菜单项。
- */
+// 当前激活的菜单项
 const activeMenu = computed(() => route.meta?.activePath || route.path)
 
 const menuRef = ref<Nullable<MenuInst & { cssVars: Recordable<string> }>>(null)
 
-/**
- * 监听路由变化后自动展开对应菜单。
- */
+// 监听路由变化后自动展开对应菜单
 watch(route, async () => {
   await nextTick()
   menuRef.value?.showOption?.()
 })
 
-/**
- * 处理菜单点击事件。
- */
+// 处理菜单点击事件
 const handleClick = (key: string, item: MenuOption): void => {
   void navigateByMenuOption(item, key)
 }
@@ -97,13 +89,15 @@ const inverted = computed(() => app.sidebar.inverted)
 /**
  * 主题变化时同步图标颜色。
  */
-watchEffect(() => {
-  if (inverted.value || isDark.value || !(inverted.value || isDark.value)) {
+watch(
+  [inverted, isDark],
+  () => {
     nextTick(() => {
       initCssVars()
     })
-  }
-})
+  },
+  { immediate: true }
+)
 </script>
 <style lang="scss" scoped>
 .logo {

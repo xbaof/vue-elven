@@ -35,7 +35,7 @@ import LayoutHeader from './header/index.vue'
 import CloseFull from './header/components/closeFull.vue'
 import Footer from './footer/index.vue'
 import Vertical from './sidebar/vertical.vue'
-import { NLayoutSider, NDrawer, NLayout, type LayoutSiderProps, LayoutInst } from 'naive-ui'
+import { NLayoutSider, NDrawer, NLayout, type LayoutSiderProps, type LayoutInst } from 'naive-ui'
 import { useAppStore } from '@/store/modules/app'
 
 defineOptions({

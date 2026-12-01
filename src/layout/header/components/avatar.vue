@@ -29,7 +29,7 @@ const dialog = useDialog()
 const router = useRouter()
 const uiFeedback = useUiFeedback()
 const route = useRoute()
-const avatarSrc = computed(() => userStore.getAvatar ?? defaultAvatarUrl)
+const avatarSrc = computed(() => userStore.getAvatar || defaultAvatarUrl)
 const sleep = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 150))
 
 const options = reactive([
@@ -96,7 +96,6 @@ const handleSelect = (key: string): void => {
   .n-icon {
     margin-top: 28px;
     margin-left: 4px;
-    color: var(--header-action-color);
   }
 }
 </style>

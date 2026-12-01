@@ -28,10 +28,10 @@ export default {
   insertPragma: false,
   // 使用默认的折行标准 always\never\preserve
   proseWrap: 'never',
-  // 指定HTML文件的全局空格敏感度 css\strict\ignore
-  htmlWhitespaceSensitivity: 'strict',
+  // HTML/Vue 模板的空白敏感性
+  htmlWhitespaceSensitivity: 'css',
   // Vue文件脚本和样式标签缩进
   vueIndentScriptAndStyle: false,
-  // 换行符使用 lf 结尾是 可选值"<auto|lf|crlf|cr>"
-  endOfLine: 'auto'
+  // 换行符
+  endOfLine: 'lf'
 }

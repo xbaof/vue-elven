@@ -1,126 +1,109 @@
 import js from '@eslint/js'
-import typescript from 'typescript-eslint'
+import { defineConfig, globalIgnores } from 'eslint/config'
 import pluginVue from 'eslint-plugin-vue'
-import parserVue from 'vue-eslint-parser'
-import pluginPrettier from 'eslint-plugin-prettier'
+import tseslint from 'typescript-eslint'
 import configPrettier from 'eslint-config-prettier'
 
-export default [
-  // 全局忽略文件
+// .vue 使用的 TS 规则集
+const tsRecommendedRules = tseslint.configs.recommended.reduce((rules, config) => ({ ...rules, ...config.rules }), {})
+
+// TS 规则的项目级放宽，TS 段与 Vue 段共用
+const tsRuleOverrides = {
+  '@typescript-eslint/consistent-type-imports': [
+    'error',
+    { disallowTypeAnnotations: false, fixStyle: 'inline-type-imports' }
+  ],
+  '@typescript-eslint/explicit-function-return-type': 'off',
+  '@typescript-eslint/explicit-module-boundary-types': 'off',
+  '@typescript-eslint/no-explicit-any': 'off',
+  '@typescript-eslint/no-empty-function': 'off',
+  '@typescript-eslint/no-non-null-assertion': 'off',
+  '@typescript-eslint/no-unused-expressions': 'off',
+  '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+  '@typescript-eslint/no-use-before-define': 'off',
+  '@typescript-eslint/ban-ts-comment': 'off'
+}
+
+export default defineConfig([
+  // 全局忽略
+  globalIgnores(['dist/**', 'node_modules/**', 'public/**', 'src/assets/**', 'coverage/**']),
+
+  // JavaScript / 配置文件
   {
-    ignores: ['dist/**', 'node_modules/**', 'public/**', 'src/assets/**']
-  },
-  // Prettier 基础配置（应用于所有文件）
-  {
-    plugins: {
-      prettier: pluginPrettier
-    },
-    rules: {
-      ...configPrettier.rules,
-      ...pluginPrettier.configs.recommended.rules,
-      'prettier/prettier': [
-        'error',
-        {
-          endOfLine: 'auto' // 自动处理换行符
-        }
-      ]
-    }
-  },
-  // 通用 JavaScript 文件配置
-  {
-    files: ['**/*.js', '**/*.cjs'],
-    ...js.configs.recommended,
-    rules: {
-      'no-debugger': 'warn'
-    }
-  },
-  // TypeScript 文件配置（包括声明文件）
-  {
-    files: ['**/*.ts', '**/*.tsx', '**/*.d.ts'],
+    files: ['**/*.js', '**/*.mjs', '**/*.cjs'],
+    extends: [js.configs.recommended],
     languageOptions: {
-      parser: typescript.parser,
+      globals: {
+        module: 'writable',
+        exports: 'writable',
+        require: 'readonly',
+        process: 'readonly',
+        console: 'readonly',
+        __dirname: 'readonly',
+        __filename: 'readonly'
+      }
+    }
+  },
+
+  // TypeScript
+  {
+    files: ['**/*.ts', '**/*.tsx'],
+    extends: [tseslint.configs.recommended],
+    languageOptions: {
       parserOptions: {
         ecmaVersion: 'latest',
         sourceType: 'module'
       }
     },
-    plugins: {
-      '@typescript-eslint': typescript.plugin
-    },
-    rules: {
-      ...typescript.configs.recommended.rules,
-      '@typescript-eslint/consistent-type-imports': [
-        'error',
-        { disallowTypeAnnotations: false, fixStyle: 'inline-type-imports' }
-      ],
-      '@typescript-eslint/explicit-function-return-type': 'off',
-      '@typescript-eslint/explicit-module-boundary-types': 'off',
-      '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-empty-function': 'off',
-      '@typescript-eslint/no-non-null-assertion': 'off',
-      '@typescript-eslint/no-unused-expressions': 'off',
-      '@typescript-eslint/no-unused-vars': 'warn',
-      '@typescript-eslint/no-use-before-define': 'off',
-      '@typescript-eslint/no-var-requires': 'off',
-      '@typescript-eslint/ban-ts-comment': 'off',
-      '@typescript-eslint/ban-types': 'off'
-    }
+    rules: tsRuleOverrides
   },
-  // Vue 文件配置
+
+  // Vue 单文件组件
   {
     files: ['**/*.vue'],
+    extends: [pluginVue.configs['flat/recommended']],
+    plugins: {
+      vue: pluginVue,
+      '@typescript-eslint': tseslint.plugin
+    },
     languageOptions: {
-      parser: parserVue,
       parserOptions: {
-        ecmaFeatures: {
-          jsx: true
-        },
-        parser: typescript.parser // 使用统一包中的parser
+        parser: tseslint.parser,
+        ecmaFeatures: { jsx: true }
       }
     },
-    plugins: {
-      '@typescript-eslint': typescript.plugin,
-      vue: pluginVue
-    },
     rules: {
-      ...pluginVue.configs.recommended.rules,
+      ...tsRecommendedRules,
+      ...tsRuleOverrides,
       'vue/multi-word-component-names': 'off',
-      'vue/html-self-closing': [
-        'error',
-        {
-          html: {
-            void: 'always',
-            normal: 'always',
-            component: 'always'
-          },
-          svg: 'always',
-          math: 'always'
-        }
-      ],
-      'no-useless-escape': 'off',
-      'vue/no-v-html': 'off',
-      'no-var': 'error',
-      // 禁用debugger
-      'no-debugger': 'warn',
-      // 禁止出现重复的 case 标签
-      'no-duplicate-case': 'warn',
-      // 禁止出现空语句块
-      'no-empty': 'warn',
-      'prettier/prettier': [
-        'error',
-        {
-          endOfLine: 'auto' // 自动处理换行符
-        }
-      ]
+      'vue/no-v-html': 'off'
     }
   },
-  // TypeScript 声明文件
+
+  // 类型声明文件
   {
     files: ['**/*.d.ts'],
     rules: {
-      '@typescript-eslint/no-unused-vars': 'off', // 禁用未使用变量的警告
-      '@typescript-eslint/no-explicit-any': 'off', // 允许使用 any 类型
-      '@typescript-eslint/ban-types': 'off' // 允许使用 Object 和 Function 类型
+      '@typescript-eslint/no-unused-vars': 'off'
+    }
+  },
+
+  // 全语言通用规则
+  {
+    rules: {
+      'no-var': 'error',
+      'no-debugger': 'error',
+      'no-duplicate-case': 'error',
+      // 允许空 catch
+      'no-empty': ['error', { allowEmptyCatch: true }],
+      'no-useless-escape': 'off'
+    }
+  },
+
+  // 关闭与 Prettier 冲突的排版规则，必须放在最后
+  {
+    rules: {
+      ...configPrettier.rules
     }
   }
-]
+])

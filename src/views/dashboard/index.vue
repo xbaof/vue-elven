@@ -143,7 +143,7 @@ const userDisplayName = computed(() => {
   return userStore.getNickName || userStore.getName || '未命名用户'
 })
 
-const avatarSrc = computed(() => userStore.getAvatar ?? defaultAvatarUrl)
+const avatarSrc = computed(() => userStore.getAvatar || defaultAvatarUrl)
 
 const welcomeText = computed(() => {
   return `欢迎回来，${userDisplayName.value}`
@@ -186,8 +186,8 @@ const quickEntryList = [
     path: '/fun/directive'
   },
   {
-    label: '富文本占位页',
-    path: '/fun/richTextEditor'
+    label: '富文本编辑器',
+    path: '/fun/editor'
   },
   {
     label: '外链示例',

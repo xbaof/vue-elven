@@ -72,24 +72,6 @@ export interface TimeRangeParams {
 }
 
 /**
- * 带排序的分页请求
- * @template T 扩展字段类型
- */
-export type ReqPageWithSort<T extends object = Recordable<never>> = ReqPage<T> & SortParams
-
-/**
- * 带时间范围的分页请求
- * @template T 扩展字段类型
- */
-export type ReqPageWithTimeRange<T extends object = Recordable<never>> = ReqPage<T> & TimeRangeParams
-
-/**
- * 完整的分页请求（包含排序和时间范围）
- * @template T 扩展字段类型
- */
-export type ReqPageFull<T extends object = Recordable<never>> = ReqPage<T> & SortParams & TimeRangeParams
-
-/**
  * ID 参数（单个）
  */
 export interface IdParams {
@@ -102,19 +84,3 @@ export interface IdParams {
 export interface IdsParams {
   ids: Array<StringNumber>
 }
-
-/**
- * 提取 API 响应数据类型
- * @example
- * type UserData = ExtractResData<ResData<User>>
- * // UserData = User
- */
-export type ExtractResData<T> = T extends ResData<infer U> ? U : never
-
-/**
- * 提取分页响应数据类型
- * @example
- * type UserPageData = ExtractResPageData<ResPage<User>>
- * // UserPageData = User
- */
-export type ExtractResPageData<T> = T extends ResPage<infer U> ? U : never

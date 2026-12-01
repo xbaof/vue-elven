@@ -12,7 +12,7 @@
       <search-menu class="navbar-right-item" />
       <!-- 系统消息 -->
       <notify-center class="navbar-right-item" />
-      <!-- 布局配置 -->
+      <!-- 明暗主题 -->
       <theme-mode class="navbar-right-item" />
       <!-- 布局配置 -->
       <settings class="navbar-right-item" />

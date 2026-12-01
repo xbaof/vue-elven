@@ -28,7 +28,7 @@ const handleClose = () => {
   top: -30px;
   right: -30px;
   z-index: 9999;
-  opacity: 0;
+  opacity: 0.35;
   transition: all 0.3s ease;
 
   &:hover {

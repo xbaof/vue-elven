@@ -112,5 +112,5 @@ export const downloadFile = (data: BlobPart, filename: string, mime?: string, bo
   document.body.appendChild(tempLink)
   tempLink.click()
   document.body.removeChild(tempLink)
-  window.URL.revokeObjectURL(blobURL)
+  setTimeout(() => window.URL.revokeObjectURL(blobURL), 800)
 }

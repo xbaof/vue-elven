@@ -27,7 +27,7 @@
             />
           </n-form-item>
 
-          <n-button type="primary" block :loading="loading" @click="handleLogin">登录</n-button>
+          <n-button type="primary" block :loading="loading" @click="handleLogin"> 登录 </n-button>
         </n-form>
       </n-flex>
     </n-card>

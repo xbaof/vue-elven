@@ -59,7 +59,6 @@ import DOMPurify from 'dompurify'
 import type { IEditorConfig } from '@wangeditor/editor'
 import WangEditor from '@/components/WangEditor/index.vue'
 import { useUiFeedback } from '@/hooks/useUiFeedback'
-import { useAppStore } from '@/store/modules/app'
 import editorDocRaw from '@docs/component-api/editor.md?raw'
 
 defineOptions({
@@ -73,7 +72,6 @@ interface WangEditorExposed {
 
 const initialDemoContent = `<h2>富文本编辑器示例</h2><p>这里是默认内容，你可以直接修改并在右侧查看渲染预览结果。</p><p><strong>支持能力：</strong>标题、加粗、列表、链接、图片、视频、代码块等。</p>`
 
-const appStore = useAppStore()
 const editorRef = ref<WangEditorExposed | null>(null)
 const editorHtml = ref(initialDemoContent)
 const readonlyMode = ref(false)
@@ -87,11 +85,6 @@ const editorConfig = computed<Partial<IEditorConfig>>(() => ({
 }))
 
 const hasPreviewContent = computed(() => Boolean(editorHtml.value.trim()))
-const plainTextLength = computed(() => {
-  const parser = new DOMParser()
-  const htmlDocument = parser.parseFromString(editorHtml.value, 'text/html')
-  return (htmlDocument.body.textContent || '').trim().length
-})
 
 const resetDemoContent = (): void => {
   editorHtml.value = initialDemoContent

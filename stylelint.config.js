@@ -1,7 +1,6 @@
 // @see https://stylelint.bootcss.com/
 export default {
   extends: [
-    'stylelint-config-standard',
     'stylelint-config-standard-scss',
     'stylelint-config-html/vue',
     'stylelint-config-recommended-vue/scss',
@@ -13,11 +12,12 @@ export default {
       customSyntax: 'postcss-html'
     },
     {
-      files: ['**/*.{css,scss}'],
+      // 仅 scss 文件使用 scss 语法，纯 css 交给默认解析
+      files: ['**/*.scss'],
       customSyntax: 'postcss-scss'
     }
   ],
-  ignoreFiles: ['**/*.{js,jsx,ts,tsx,json,md,yaml}', 'dist/**', 'node_modules/**', 'public/**'],
+  ignoreFiles: ['dist/**', 'node_modules/**', 'public/**'],
   /*
    * null  => 关闭该规则
    * always => 必须

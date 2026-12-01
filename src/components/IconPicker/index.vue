@@ -150,9 +150,10 @@ const drawVirtualIcons = () => {
   }
 }
 const groupArray = (arr: string[], groupLength: number): virtualDataRow[] => {
+  const size = Math.max(1, groupLength)
   const result: virtualDataRow[] = []
-  for (let i = 0; i < arr.length; i += groupLength) {
-    result[result.length] = { icons: arr.slice(i, i + groupLength), key: result.length }
+  for (let i = 0; i < arr.length; i += size) {
+    result.push({ icons: arr.slice(i, i + size), key: result.length })
   }
   return result
 }

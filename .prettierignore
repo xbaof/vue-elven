@@ -1,3 +1,12 @@
 node_modules
 dist
+dist-ssr
 public
+coverage
+docs
+pnpm-lock.yaml
+*.min.*
+*.log
+.eslintcache
+*.local
+.workbuddy

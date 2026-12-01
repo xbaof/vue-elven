@@ -1,5 +1,5 @@
 <template>
-  <div ref="containerRef" class="markdownEditor">
+  <div class="markdownEditor">
     <MdEditor
       ref="editorRef"
       class="editorInstance"
@@ -19,7 +19,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { MdEditor, type ToolbarNames } from 'md-editor-v3'
+import { MdEditor, type ToolbarNames, type ExposeParam } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
 import { useAppStore } from '@/store/modules/app'
 
@@ -55,7 +55,7 @@ const emit = defineEmits<{
 }>()
 
 const appStore = useAppStore()
-const containerRef = ref<HTMLElement | null>(null)
+const editorRef = ref<ExposeParam>()
 
 const resolvedToolbars = computed(() => {
   return props.toolbars.length > 0 ? props.toolbars : undefined
@@ -71,7 +71,7 @@ defineExpose({
   clear: () => handleValueChange(''),
   setValue: (value: string) => handleValueChange(value),
   getValue: () => props.modelValue,
-  focus: () => containerRef.value?.querySelector<HTMLTextAreaElement>('textarea')?.focus()
+  focus: () => editorRef.value?.focus()
 })
 </script>
 

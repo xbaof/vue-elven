@@ -76,7 +76,7 @@ defineOptions({
 import 'cropperjs'
 import type { CropperImage, CropperSelection } from 'cropperjs'
 import type { IconifyIcon } from '@iconify/vue'
-import { ref, computed, onMounted, nextTick, PropType } from 'vue'
+import { ref, computed, onMounted, nextTick, watch, type PropType } from 'vue'
 import { type UploadFileInfo } from 'naive-ui'
 import uploadOneIcon from '@iconify-icons/icon-park-outline/upload-one'
 import refreshIcon from '@iconify-icons/icon-park-outline/refresh'
@@ -108,7 +108,6 @@ interface ImageInfo {
 const props = defineProps({
   src: {
     type: String,
-    require: true,
     default: ''
   },
   mode: {
@@ -131,6 +130,14 @@ const props = defineProps({
 
 // 响应式数据
 const inSrc = ref<string>(props.src)
+
+watch(
+  () => props.src,
+  (src) => {
+    inSrc.value = src || ''
+  }
+)
+
 const selectionInfo = ref({
   width: 0,
   height: 0
@@ -355,7 +362,7 @@ defineExpose({
   width: auto;
 }
 </style>
-<style lang="scss">
+<style lang="scss" scoped>
 .cropper-container {
   display: flex;
   flex-wrap: wrap;

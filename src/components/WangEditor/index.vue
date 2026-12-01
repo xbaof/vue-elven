@@ -24,7 +24,7 @@
 
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, shallowRef, watch, watchEffect } from 'vue'
-import { IToolbarConfig, IEditorConfig, IDomEditor } from '@wangeditor/editor'
+import { type IToolbarConfig, type IEditorConfig, type IDomEditor } from '@wangeditor/editor'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { formItemInjectionKey } from 'naive-ui/es/_mixins/use-form-item'
 import { uploadImg, uploadVideo } from '@/api/system/upload'
@@ -36,6 +36,7 @@ defineOptions({
 })
 
 const emptyEditorHtml = '<p><br></p>'
+const formatHtml = (html: string): string => (html === emptyEditorHtml ? '' : html)
 const maxImageSize = 5 * 1024 * 1024
 const maxVideoSize = 50 * 1024 * 1024
 
@@ -67,7 +68,7 @@ const emit = defineEmits<{
 
 const editorRef = shallowRef<IDomEditor | null>(null)
 const formItemContext = inject(formItemInjectionKey, void 0)
-const { msgWarning, msgErrorFromUnknown } = useUiFeedback()
+const { msgWarning } = useUiFeedback()
 
 const isDisabled = computed(() => Boolean(props.disabled || formItemContext?.disabled.value))
 const innerValue = computed({
@@ -86,16 +87,12 @@ const defaultImageUpload = async (file: File, insertFn: (url: string, alt?: stri
   const formData = new FormData()
   formData.append('file', file)
 
-  try {
-    const { data } = await uploadImg(formData)
-    if (!data?.fileUrl) {
-      msgWarning('图片上传失败，未获取到可用地址')
-      return
-    }
-    insertFn(data.fileUrl, file.name, data.fileUrl)
-  } catch (error) {
-    msgErrorFromUnknown(error, '图片上传失败，请稍后重试')
+  const { data } = await uploadImg(formData)
+  if (!data?.fileUrl) {
+    msgWarning('图片上传失败，未获取到可用地址')
+    return
   }
+  insertFn(data.fileUrl, file.name, data.fileUrl)
 }
 
 const defaultVideoUpload = async (file: File, insertFn: (url: string, poster?: string) => void) => {
@@ -109,16 +106,12 @@ const defaultVideoUpload = async (file: File, insertFn: (url: string, poster?: s
   const formData = new FormData()
   formData.append('file', file)
 
-  try {
-    const { data } = await uploadVideo(formData)
-    if (!data?.fileUrl) {
-      msgWarning('视频上传失败，未获取到可用地址')
-      return
-    }
-    insertFn(data.fileUrl)
-  } catch (error) {
-    msgErrorFromUnknown(error, '视频上传失败，请稍后重试')
+  const { data } = await uploadVideo(formData)
+  if (!data?.fileUrl) {
+    msgWarning('视频上传失败，未获取到可用地址')
+    return
   }
+  insertFn(data.fileUrl)
 }
 
 const editorConfig = computed<Partial<IEditorConfig>>(() => {
@@ -171,7 +164,7 @@ watch(
   () => props.modelValue,
   (newValue) => {
     const editor = editorRef.value
-    if (editor && newValue !== editor.getHtml()) {
+    if (editor && formatHtml(newValue) !== formatHtml(editor.getHtml())) {
       editor.setHtml(newValue || emptyEditorHtml)
     }
   }

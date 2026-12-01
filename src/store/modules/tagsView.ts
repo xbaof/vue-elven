@@ -2,6 +2,9 @@ import { defineStore } from 'pinia'
 import { isSameRoute, getTagTitle } from '@/utils'
 import type { TagsViewState, TagView } from '../types'
 
+// 标签与缓存共用的准入判定：非标签页、外链不参与
+const canCacheView = (view: TagView): boolean => Boolean(view.meta.isTagsView) && !view.meta.isLink
+
 export const useTagsViewStore = defineStore('tagsView', {
   state: (): TagsViewState => ({
     visitedViews: [],
@@ -9,17 +12,17 @@ export const useTagsViewStore = defineStore('tagsView', {
   }),
   actions: {
     addVisitedView(view: TagView): void {
-      if (!view.meta.isTagsView || view.meta.isLink) return
+      if (!canCacheView(view)) return
       if (this.visitedViews.some((item) => isSameRoute(item, view))) return
 
       this.visitedViews.push({ ...view, title: getTagTitle(view) })
     },
 
     addCachedView(view: TagView): void {
+      if (!canCacheView(view) || !view.meta.isKeepAlive) return
       if (this.cachedViews.includes(view.name)) return
-      if (view.meta.isKeepAlive) {
-        this.cachedViews.push(view.name)
-      }
+
+      this.cachedViews.push(view.name)
     },
 
     delVisitedView(view: TagView): TagView[] {
@@ -44,8 +47,9 @@ export const useTagsViewStore = defineStore('tagsView', {
     },
 
     delOtherCachedViews(view: TagView): string[] {
-      const index = this.cachedViews.indexOf(view.name)
-      this.cachedViews = index > -1 ? this.cachedViews.slice(index, index + 1) : []
+      const keepNames = new Set(this.visitedViews.filter((item) => item.meta?.isAffix).map((item) => item.name))
+      keepNames.add(view.name)
+      this.cachedViews = this.cachedViews.filter((name) => keepNames.has(name))
       return [...this.cachedViews]
     },
 

@@ -32,53 +32,58 @@
         <div class="configuration">
           <div class="item">
             <span>主题色</span>
-            <n-color-picker
-              v-model:value="overrideColor.primary"
-              :show-alpha="false"
-              :swatches="swatches"
-              size="small"
-              class="w-45"
-            />
+            <div class="w-45 flex">
+              <n-color-picker
+                v-model:value="overrideColor.primary"
+                :show-alpha="false"
+                :swatches="swatches"
+                size="small"
+              />
+            </div>
           </div>
           <div class="item">
             <span>信息色</span>
-            <n-color-picker
-              v-model:value="overrideColor.info"
-              :show-alpha="false"
-              :swatches="swatches"
-              size="small"
-              class="w-45"
-            />
+            <div class="w-45 flex">
+              <n-color-picker
+                v-model:value="overrideColor.info"
+                :show-alpha="false"
+                :swatches="swatches"
+                size="small"
+              />
+            </div>
           </div>
           <div class="item">
             <span>成功色</span>
-            <n-color-picker
-              v-model:value="overrideColor.success"
-              :show-alpha="false"
-              :swatches="swatches"
-              size="small"
-              class="w-45"
-            />
+            <div class="w-45 flex">
+              <n-color-picker
+                v-model:value="overrideColor.success"
+                :show-alpha="false"
+                :swatches="swatches"
+                size="small"
+              />
+            </div>
           </div>
           <div class="item">
             <span>警告色</span>
-            <n-color-picker
-              v-model:value="overrideColor.warning"
-              :show-alpha="false"
-              :swatches="swatches"
-              size="small"
-              class="w-45"
-            />
+            <div class="w-45 flex">
+              <n-color-picker
+                v-model:value="overrideColor.warning"
+                :show-alpha="false"
+                :swatches="swatches"
+                size="small"
+              />
+            </div>
           </div>
           <div class="item">
             <span>错误色</span>
-            <n-color-picker
-              v-model:value="overrideColor.error"
-              :show-alpha="false"
-              :swatches="swatches"
-              size="small"
-              class="w-45"
-            />
+            <div class="w-45 flex">
+              <n-color-picker
+                v-model:value="overrideColor.error"
+                :show-alpha="false"
+                :swatches="swatches"
+                size="small"
+              />
+            </div>
           </div>
         </div>
         <n-divider> 界面显示 </n-divider>

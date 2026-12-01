@@ -1,3 +1,5 @@
+import { getErrorMessage } from '@/api/http/error'
+import { StatusCodeEnum } from '@/enums/httpEnum'
 import { useAuthStore } from '@/store/modules/auth'
 import { usePermissionStore } from '@/store/modules/permission'
 import { useUserStore } from '@/store/modules/user'
@@ -39,15 +41,22 @@ function createBeforeEachGuard(router: Router) {
               replace: true
             }
           }
-        } catch {
-          authStore.resetAuth()
-          return '/login'
+        } catch (error) {
+          const { status, code } = error as { status?: number; code?: number }
+          window.$message.error(getErrorMessage(error))
+          // 凭证失效：清空登录态并回到登录页
+          if (status === StatusCodeEnum.UNAUTHORIZED || code === StatusCodeEnum.UNAUTHORIZED) {
+            authStore.logOut()
+            return '/login'
+          }
+          // 其他错误只中断导航，保留登录态
+          return false
         }
       }
       return
     }
 
-    return whiteList.includes(to.path) ? undefined : '/login'
+    return whiteList.some((item) => to.path === item || to.path.startsWith(`${item}/`)) ? undefined : '/login'
   }
 }
 
@@ -60,6 +69,11 @@ function createAfterEachGuard() {
 export function setupRouterGuard(router: Router) {
   router.beforeEach(createBeforeEachGuard(router))
   router.afterEach(createAfterEachGuard())
+  // 导航异常时结束进度条
+  router.onError((error) => {
+    window.$loadingBar.finish()
+    console.error('[router] 导航异常', error)
+  })
 }
 
 export default setupRouterGuard

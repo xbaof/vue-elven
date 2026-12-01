@@ -19,6 +19,11 @@ const service = axios.create(defaultConfig)
 // 请求拦截器：添加 token
 service.interceptors.request.use(
   (config) => {
+    // FormData 由浏览器生成 boundary，显式 Content-Type 会导致后端解析失败
+    if (config.data instanceof FormData && config.headers) {
+      delete config.headers['Content-Type']
+    }
+
     // 添加 token
     const token = getToken()
     if (token && config.headers) {
@@ -29,7 +34,10 @@ service.interceptors.request.use(
   },
   (error: unknown) => {
     const message = getErrorMessage(error)
-    window.$message.error(message)
+    const config = axios.isAxiosError(error) ? error.config : undefined
+    if (!config || config.showErrorMessage !== false) {
+      window.$message.error(message)
+    }
     return Promise.reject(new Error(message))
   }
 )
@@ -53,7 +61,11 @@ service.interceptors.response.use(
       window.$message.error(errorMessage)
     }
 
-    return Promise.reject(new Error(errorMessage))
+    const bizError = Object.assign(new Error(errorMessage), {
+      status: response.status,
+      code: responseData?.code
+    })
+    return Promise.reject(bizError)
   },
   (error: unknown) => {
     const errorMessage = getErrorMessage(error)
@@ -67,7 +79,10 @@ service.interceptors.response.use(
       window.$message.error(errorMessage)
     }
 
-    return Promise.reject(new Error(errorMessage))
+    const requestError = Object.assign(new Error(errorMessage), {
+      status: axios.isAxiosError(error) ? error.response?.status : undefined
+    })
+    return Promise.reject(requestError)
   }
 )
 
@@ -76,9 +91,6 @@ const sendRequest = <T>(config: AxiosRequestConfig): Promise<ResData<T>> => {
 }
 
 const request = {
-  request<T>(config: AxiosRequestConfig): Promise<ResData<T>> {
-    return sendRequest<T>(config)
-  },
   get<T>(url: string, params?: Recordable, options: AxiosRequestConfig = {}): Promise<ResData<T>> {
     return sendRequest<T>({ url, method: 'get', params, ...options })
   },
